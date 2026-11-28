@@ -29,10 +29,10 @@ export function FloatingLeftNav() {
 
   return (
     <TooltipProvider delayDuration={0}>
-      <nav aria-label="Principal" className="fixed left-3 top-1/2 z-50 -translate-y-1/2 sm:left-5 md:left-7">
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-50 flex justify-center border-t border-slate-800 bg-black/85 px-2 py-2 backdrop-blur-md md:inset-x-auto md:bottom-auto md:left-7 md:top-1/2 md:block md:-translate-y-1/2 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
         {/* hilo vertical que une los nodos */}
-        <span aria-hidden className="absolute left-1/2 top-4 bottom-4 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-slate-500 to-transparent" />
-        <ul className="relative flex flex-col gap-3">
+        <span aria-hidden className="absolute left-1/2 top-4 bottom-4 hidden w-px md:block -translate-x-1/2 bg-gradient-to-b from-transparent via-slate-500 to-transparent" />
+        <ul className="relative flex gap-3 md:flex-col">
           {navItems.map((item) => {
             const Icon = item.icon
             const active = isActive(item.href)
@@ -52,7 +52,7 @@ export function FloatingLeftNav() {
                       </div>
                     </Link>
                   </TooltipTrigger>
-                  <TooltipContent side="right" className="rounded-none border-slate-500 bg-slate-950 font-display text-xs uppercase tracking-[0.15em] text-bone">
+                  <TooltipContent side="right" sideOffset={10} className="rounded-none border-slate-500 bg-slate-950 font-display text-xs uppercase tracking-[0.15em] text-bone">
                     <p>{item.label}</p>
                   </TooltipContent>
                 </Tooltip>

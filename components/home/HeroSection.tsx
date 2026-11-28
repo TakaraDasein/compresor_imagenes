@@ -130,18 +130,18 @@ export default function HeroSection() {
   const tool = CATALOG[active]
 
   return (
-    <section className="relative z-10 flex h-screen min-h-[620px] flex-col overflow-hidden px-4 pb-5 pl-20 pt-6 sm:pl-24 md:pl-28">
+    <section className="relative z-10 flex h-screen min-h-[620px] flex-col overflow-hidden px-4 pb-20 pt-6 md:pb-5 md:pl-28">
       {/* barra superior */}
       <header className="relative z-20 flex items-start justify-between">
         <div>
           <h1 className="flex items-center gap-3 font-display uppercase">
             <Image src="/Isotipo_Frame.png" alt="" width={56} height={56} className="h-10 w-10 drop-shadow-[0_0_10px_rgba(54,226,216,0.6)] md:h-12 md:w-12" priority />
-            <span className="text-2xl font-extrabold tracking-[0.35em] text-bone md:text-3xl">V1TR0</span>
-            <span className="self-end pb-1 text-sm font-semibold tracking-[0.3em] text-[#36e2d8] md:text-base">Herramientas</span>
+            <span className="text-xl font-extrabold tracking-[0.3em] text-bone sm:text-2xl md:text-3xl md:tracking-[0.35em]">V1TR0</span>
+            <span className="self-end pb-1 text-[11px] font-semibold tracking-[0.25em] text-[#36e2d8] sm:text-sm md:text-base md:tracking-[0.3em]">Herramientas</span>
           </h1>
           <p className="text-sm italic text-slate-500">Todo ocurre en tu navegador</p>
         </div>
-        <div className="flex gap-2">
+        <div className="hidden gap-2 md:flex">
           {CATEGORIES.map((c) => (
             <Link key={c.id} href={c.id === "pdf" ? "/tools/pdf" : "/tools"} className="rounded-[12px] border border-slate-600 bg-slate-950/80 px-3 py-1 text-center shadow-[inset_0_0_0_2px_#0a0a0a] transition-colors hover:border-slate-300">
               <span className="block font-display text-lg leading-none text-bone">{CATALOG.filter((t) => t.category === c.id).length}</span>

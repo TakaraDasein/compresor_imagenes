@@ -40,7 +40,7 @@ export function ToolsGrid({ only }: { only?: Category }) {
   }, [only])
 
   return (
-    <div className="relative min-h-screen px-4 py-10 pl-20 sm:px-6 sm:pl-24 md:px-10 md:pl-32 md:py-14">
+    <div className="relative min-h-screen px-4 pb-24 pt-10 sm:px-6 md:px-10 md:pb-14 md:pl-32 md:pt-14">
       <div className="relative z-10 mx-auto max-w-7xl">
         {/* contador estilo "Quartz 15" */}
         <div className="mb-10 flex items-start justify-between gap-6">

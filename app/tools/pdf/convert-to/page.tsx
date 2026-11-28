@@ -1,304 +1,137 @@
 "use client"
 
-import { useState, useCallback } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Upload, ArrowRightLeft, Download, ArrowLeft, Trash2, FileImage, Loader2, CheckCircle2, X, Settings } from "lucide-react"
-import Link from "next/link"
-import DragDropZone from "@/components/shared/DragDropZone"
-import { imagesToPDF, downloadPDF, formatFileSize, type ConversionResult, type ImageToPDFOptions } from "@/lib/pdf/convert-to"
+import { useEffect, useRef, useState } from "react"
+import { Reorder } from "framer-motion"
+import { ArrowRightLeft, Download, X, Plus, Trash2 } from "lucide-react"
+import { ToolShell, Dropzone, Panel, PrimaryButton, ErrorNote, ResultCard, Range } from "@/components/tools/shared/ToolShell"
+import { OptionGrid } from "@/components/tools/shared/ImageWorkbench"
+import { imagesToPDF, type ConversionResult, type ImageToPDFOptions } from "@/lib/pdf/convert-to"
+import { downloadBlob, formatBytes } from "@/lib/download"
 
-interface ImageFile {
+interface Item {
   id: string
   file: File
   preview: string
 }
 
+type PageSize = NonNullable<ImageToPDFOptions["pageSize"]>
+type Orientation = NonNullable<ImageToPDFOptions["orientation"]>
+
 export default function ConvertToPDFPage() {
-  const [images, setImages] = useState<ImageFile[]>([])
-  const [isConverting, setIsConverting] = useState(false)
+  const [items, setItems] = useState<Item[]>([])
+  const [pageSize, setPageSize] = useState<PageSize>("a4")
+  const [orientation, setOrientation] = useState<Orientation>("auto")
+  const [margin, setMargin] = useState(10)
+  const [quality, setQuality] = useState(85)
+  const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<ConversionResult | null>(null)
-  const [options, setOptions] = useState<ImageToPDFOptions>({
-    quality: 0.85,
-    pageSize: 'a4',
-    orientation: 'auto',
-    margin: 10,
-  })
+  const [error, setError] = useState<string | null>(null)
+  const addInput = useRef<HTMLInputElement>(null)
+  const itemsRef = useRef(items)
+  itemsRef.current = items
 
-  const handleFilesSelected = useCallback((selectedFiles: File[]) => {
-    const newImages: ImageFile[] = selectedFiles.map((file) => ({
-      id: crypto.randomUUID(),
-      file,
-      preview: URL.createObjectURL(file),
-    }))
-    setImages((prev) => [...prev, ...newImages])
+  useEffect(() => () => itemsRef.current.forEach((i) => URL.revokeObjectURL(i.preview)), [])
+
+  const add = (files: File[]) => {
     setResult(null)
-  }, [])
-
-  const convertToPDF = useCallback(async () => {
-    if (images.length === 0) return
-
-    setIsConverting(true)
-    setResult(null)
-
-    try {
-      const files = images.map((img) => img.file)
-      const conversionResult = await imagesToPDF(files, options)
-      setResult(conversionResult)
-    } catch (error) {
-      console.error('Error:', error)
-      alert(error instanceof Error ? error.message : 'Error al convertir')
-    } finally {
-      setIsConverting(false)
-    }
-  }, [images, options])
-
-  const removeImage = useCallback((imageId: string) => {
-    setImages((prev) => {
-      const image = prev.find((img) => img.id === imageId)
-      if (image) URL.revokeObjectURL(image.preview)
-      return prev.filter((img) => img.id !== imageId)
+    setItems((p) => [...p, ...files.map((file) => ({ id: crypto.randomUUID(), file, preview: URL.createObjectURL(file) }))])
+  }
+  const update = (fn: (p: Item[]) => Item[]) => { setResult(null); setItems(fn) }
+  const remove = (id: string) =>
+    update((p) => {
+      const it = p.find((i) => i.id === id)
+      if (it) URL.revokeObjectURL(it.preview)
+      return p.filter((i) => i.id !== id)
     })
-    setResult(null)
-  }, [])
+  const set = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setResult(null) }
 
-  const clearAll = useCallback(() => {
-    images.forEach((img) => URL.revokeObjectURL(img.preview))
-    setImages([])
-    setResult(null)
-  }, [images])
-
-  const handleDownload = useCallback(() => {
-    if (!result) return
-    downloadPDF(result, 'imagenes_convertidas.pdf')
-  }, [result])
+  const convert = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      setResult(await imagesToPDF(items.map((i) => i.file), { pageSize, orientation, margin, quality: quality / 100 }))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo crear el PDF.")
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
-    <div className="min-h-screen  p-4 md:p-6 lg:p-12">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-8"
-        >
-          <Link href="/tools/pdf" className="inline-flex items-center gap-2 text-slate-500 hover:text-[#36e2d8] transition-colors duration-300 mb-6 font-mono text-sm">
-            <ArrowLeft className="w-4 h-4" />
-            Volver a PDF Tools
-          </Link>
-          
-          <h1 className="text-4xl md:text-5xl font-thin font-mono text-white mb-4">
-            Convertir a <span className="text-[#36e2d8]">PDF</span>
-          </h1>
-          <p className="text-slate-400 font-mono text-sm md:text-base">
-            Convierte tus imágenes (PNG, JPG, WebP) a formato PDF
-          </p>
-        </motion.div>
-
-        {/* Upload Zone or Images Grid */}
-        <AnimatePresence mode="wait">
-          {images.length === 0 ? (
-            <motion.div
-              key="upload"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.4 }}
-            >
-              <DragDropZone
-                onFilesSelected={handleFilesSelected}
-                accept="image/*"
-                multiple={true}
-                title="Arrastra tus imágenes aquí"
-                description="PNG, JPG, WebP, GIF, BMP - Se convertirán en un solo PDF"
-                icon={<Upload className="w-16 h-16" />}
-              />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="images"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="space-y-6"
-            >
-              {/* Options Panel */}
-              <div className="rounded-xl bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <Settings className="w-5 h-5 text-[#36e2d8]" />
-                  <h3 className="text-white font-mono font-semibold">Opciones de Conversión</h3>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {/* Page Size */}
-                  <div>
-                    <label className="text-sm text-slate-400 font-mono mb-2 block">
-                      Tamaño de Página
-                    </label>
-                    <select
-                      value={options.pageSize}
-                      onChange={(e) => setOptions({ ...options, pageSize: e.target.value as any })}
-                      className="w-full bg-slate-700 text-white font-mono rounded-lg px-3 py-2 text-sm border border-slate-600 focus:border-[#36e2d8] focus:outline-none"
-                    >
-                      <option value="a4">A4 (210 x 297 mm)</option>
-                      <option value="letter">Letter (8.5 x 11")</option>
-                      <option value="legal">Legal (8.5 x 14")</option>
-                      <option value="fit">Ajustar a imagen</option>
-                    </select>
-                  </div>
-
-                  {/* Orientation */}
-                  <div>
-                    <label className="text-sm text-slate-400 font-mono mb-2 block">
-                      Orientación
-                    </label>
-                    <select
-                      value={options.orientation}
-                      onChange={(e) => setOptions({ ...options, orientation: e.target.value as any })}
-                      className="w-full bg-slate-700 text-white font-mono rounded-lg px-3 py-2 text-sm border border-slate-600 focus:border-[#36e2d8] focus:outline-none"
-                    >
-                      <option value="auto">Automática</option>
-                      <option value="portrait">Vertical</option>
-                      <option value="landscape">Horizontal</option>
-                    </select>
-                  </div>
-
-                  {/* Quality */}
-                  <div>
-                    <label className="text-sm text-slate-400 font-mono mb-2 block">
-                      Calidad: {Math.round((options.quality || 0.85) * 100)}%
-                    </label>
-                    <input
-                      type="range"
-                      min="0.5"
-                      max="1"
-                      step="0.05"
-                      value={options.quality}
-                      onChange={(e) => setOptions({ ...options, quality: parseFloat(e.target.value) })}
-                      className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#36e2d8]"
-                    />
-                  </div>
-                </div>
+    <ToolShell title="Imágenes" accent="a PDF" subtitle="Convierte JPG, PNG o WebP en un único PDF. Arrastra las miniaturas para ordenar las páginas." back={{ href: "/tools/pdf", label: "Herramientas PDF" }} icon={<ArrowRightLeft className="h-7 w-7" strokeWidth={1.5} />}>
+      {items.length === 0 ? (
+        <Dropzone accept="image/png,image/jpeg,image/webp" multiple kind="image" onFiles={add} label="Arrastra tus imágenes aquí" hint="o haz clic para seleccionar · cada imagen será una página" />
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Páginas ({items.length})</p>
+              <div className="flex gap-3 text-xs">
+                <button onClick={() => addInput.current?.click()} className="inline-flex items-center gap-1 text-slate-400 hover:text-[#9ef3ed]"><Plus className="h-3.5 w-3.5" /> Añadir</button>
+                <button onClick={() => update((p) => { p.forEach((i) => URL.revokeObjectURL(i.preview)); return [] })} className="inline-flex items-center gap-1 text-slate-500 hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /> Vaciar</button>
               </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={convertToPDF}
-                  disabled={isConverting}
-                  className="flex items-center gap-2 rounded-xl bg-[#36e2d8] px-6 py-3 font-semibold font-mono text-slate-900 shadow-lg shadow-[#36e2d8]/20 transition-all hover:bg-[#2dd3c9] disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isConverting ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      <span>Convirtiendo...</span>
-                    </>
-                  ) : (
-                    <>
-                      <ArrowRightLeft className="h-5 w-5" />
-                      <span>Convertir a PDF ({images.length} {images.length === 1 ? 'imagen' : 'imágenes'})</span>
-                    </>
-                  )}
-                </button>
-
-                {result && (
+              <input ref={addInput} type="file" accept="image/png,image/jpeg,image/webp" multiple className="hidden" onChange={(e) => { if (e.target.files) add(Array.from(e.target.files)); e.target.value = "" }} />
+            </div>
+            <Reorder.Group axis="y" values={items} onReorder={(v) => update(() => v)} className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" as="div">
+              {items.map((it, i) => (
+                <Reorder.Item key={it.id} value={it} as="div" className="group relative cursor-grab border border-slate-700 bg-slate-950 p-2 active:cursor-grabbing active:border-[#36e2d8]">
+                  <div className="flex aspect-[3/4] items-center justify-center overflow-hidden bg-white/[0.03]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={it.preview} alt="" draggable={false} className="max-h-full max-w-full object-contain" />
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <span className="font-display text-xs text-[#9ef3ed]">{i + 1}</span>
+                    <span className="truncate text-[11px] text-slate-400">{it.file.name}</span>
+                  </div>
                   <button
-                    onClick={handleDownload}
-                    className="flex items-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold font-mono text-white shadow-lg transition-all hover:bg-green-700"
+                    type="button"
+                    aria-label={`Quitar ${it.file.name}`}
+                    onClick={() => remove(it.id)}
+                    className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/80 text-slate-300 transition hover:bg-red-500 hover:text-white sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                   >
-                    <Download className="h-5 w-5" />
-                    <span>Descargar PDF ({formatFileSize(result.totalSize)})</span>
+                    <X className="h-3.5 w-3.5" />
                   </button>
-                )}
+                </Reorder.Item>
+              ))}
+            </Reorder.Group>
+          </div>
 
-                <button
-                  onClick={clearAll}
-                  className="flex items-center gap-2 rounded-xl bg-red-600/20 px-6 py-3 font-semibold font-mono text-red-400 transition-all hover:bg-red-600/30"
-                >
-                  <Trash2 className="h-5 w-5" />
-                  <span>Limpiar Todo</span>
-                </button>
+          <div className="space-y-4">
+            <Panel title="Tamaño de página">
+              <OptionGrid value={pageSize} onChange={set(setPageSize)} cols={2} options={[
+                { value: "a4", label: "A4" },
+                { value: "letter", label: "Carta" },
+                { value: "legal", label: "Oficio" },
+                { value: "fit", label: "Ajustar", hint: "Al tamaño de la imagen" },
+              ]} />
+            </Panel>
+            {pageSize !== "fit" && (
+              <Panel title="Orientación">
+                <OptionGrid value={orientation} onChange={set(setOrientation)} cols={3} options={[
+                  { value: "auto", label: "Auto" },
+                  { value: "portrait", label: "Vertical" },
+                  { value: "landscape", label: "Horiz." },
+                ]} />
+              </Panel>
+            )}
+            <Panel title="Ajustes">
+              <div className="space-y-4">
+                <Range label="Margen" value={margin} min={0} max={30} onChange={set(setMargin)} format={(v) => `${v} mm`} />
+                <Range label="Calidad" value={quality} min={40} max={100} onChange={set(setQuality)} format={(v) => `${v}%`} />
               </div>
-
-              {/* Result */}
-              {result && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="rounded-xl bg-green-500/10 border border-green-500/30 p-6 backdrop-blur-sm"
-                >
-                  <div className="flex items-start gap-4">
-                    <CheckCircle2 className="w-6 h-6 text-green-400 flex-shrink-0 mt-1" />
-                    <div>
-                      <h3 className="text-green-400 font-mono font-semibold mb-2">
-                        ¡PDF Creado Exitosamente!
-                      </h3>
-                      <p className="text-green-200/80 font-mono text-sm">
-                        Se creó un PDF con {result.pageCount} {result.pageCount === 1 ? 'página' : 'páginas'} • Tamaño: {formatFileSize(result.totalSize)}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Images Grid */}
-              <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {images.map((image, index) => (
-                  <div
-                    key={image.id}
-                    className="group relative overflow-hidden rounded-xl bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 aspect-square"
-                  >
-                    {/* Delete Button */}
-                    <button
-                      onClick={() => removeImage(image.id)}
-                      className="absolute top-2 right-2 z-10 rounded-lg bg-red-600/80 p-2 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-600"
-                    >
-                      <X className="h-4 w-4 text-white" />
-                    </button>
-
-                    {/* Page Number */}
-                    <div className="absolute top-2 left-2 z-10 rounded-lg bg-slate-900/80 px-2 py-1">
-                      <span className="text-xs text-white font-mono">Página {index + 1}</span>
-                    </div>
-
-                    {/* Image Preview */}
-                    <img
-                      src={image.preview}
-                      alt={image.file.name}
-                      className="w-full h-full object-cover"
-                    />
-
-                    {/* File Info */}
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-900 to-transparent p-3">
-                      <p className="text-xs text-white font-mono truncate">{image.file.name}</p>
-                      <p className="text-xs text-slate-400 font-mono">{formatFileSize(image.file.size)}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Add More Button */}
-              <button
-                onClick={() => {
-                  const input = document.createElement("input")
-                  input.type = "file"
-                  input.accept = "image/*"
-                  input.multiple = true
-                  input.onchange = (e) => {
-                    const files = Array.from((e.target as HTMLInputElement).files || [])
-                    handleFilesSelected(files)
-                  }
-                  input.click()
-                }}
-                className="w-full rounded-xl border-2 border-dashed border-slate-600 bg-slate-800/30 p-6 text-slate-300 font-mono transition-all hover:border-[#36e2d8] hover:bg-slate-800/50 hover:text-white"
-              >
-                <FileImage className="mx-auto h-8 w-8 mb-2" />
-                <span className="font-semibold">Añadir más imágenes</span>
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+            </Panel>
+            <PrimaryButton className="w-full" onClick={convert} loading={busy} icon={<ArrowRightLeft className="h-4 w-4" />}>
+              Crear PDF ({items.length} {items.length === 1 ? "página" : "páginas"})
+            </PrimaryButton>
+            <ErrorNote message={error} />
+          </div>
+        </div>
+      )}
+      <ResultCard show={!!result} title="PDF creado" detail={result ? `${result.pageCount} páginas · ${formatBytes(result.blob.size)}` : undefined}>
+        <PrimaryButton onClick={() => result && downloadBlob(result.blob, "imagenes.pdf")} icon={<Download className="h-4 w-4" />}>
+          Descargar
+        </PrimaryButton>
+      </ResultCard>
+    </ToolShell>
   )
 }
