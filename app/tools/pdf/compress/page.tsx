@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Upload, Zap, Download, ArrowLeft, Trash2, FileDown, Loader2, CheckCircle2, X } from "lucide-react"
 import Link from "next/link"
 import DragDropZone from "@/components/shared/DragDropZone"
-import { compressPDF, downloadCompressedPDF, formatFileSize, type CompressionResult } from "@/lib/pdf/compress"
+import { compressPDF, compressPDFAdvanced, downloadCompressedPDF, formatFileSize, type CompressionResult } from "@/lib/pdf/compress"
 
 interface PDFFile {
   id: string
@@ -18,6 +18,8 @@ interface PDFFile {
 export default function PDFCompressPage() {
   const [files, setFiles] = useState<PDFFile[]>([])
   const [isCompressing, setIsCompressing] = useState(false)
+  const [compressionQuality, setCompressionQuality] = useState(60) // 60% quality for good balance
+  const [useAdvancedCompression, setUseAdvancedCompression] = useState(true)
 
   const handleFilesSelected = useCallback((selectedFiles: File[]) => {
     const newFiles: PDFFile[] = selectedFiles.map((file) => ({
@@ -37,7 +39,11 @@ export default function PDFCompressPage() {
     )
 
     try {
-      const result = await compressPDF(pdfFile.file)
+      // Usar compresión avanzada o básica según la configuración
+      const result = useAdvancedCompression
+        ? await compressPDFAdvanced(pdfFile.file, compressionQuality / 100)
+        : await compressPDF(pdfFile.file)
+      
       setFiles((prev) =>
         prev.map((f) => (f.id === fileId ? { ...f, result, isCompressing: false } : f))
       )
@@ -50,7 +56,7 @@ export default function PDFCompressPage() {
         )
       )
     }
-  }, [files])
+  }, [files, useAdvancedCompression, compressionQuality])
 
   const compressAll = useCallback(async () => {
     setIsCompressing(true)
@@ -100,9 +106,139 @@ export default function PDFCompressPage() {
             Comprimir <span className="text-[#36e2d8]">PDF</span>
           </h1>
           <p className="text-slate-400 font-mono text-sm md:text-base">
-            Reduce el tamaño de tus archivos PDF eliminando metadata
+            Compresión avanzada que reduce PDFs hasta 50-70% del tamaño original
           </p>
         </motion.div>
+
+        {/* Compression Options */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.15, duration: 0.6 }}
+          className="mb-6"
+        >
+          <div className="bg-slate-800/50 border border-slate-700/30 rounded-xl p-6 backdrop-blur-sm">
+            <h3 className="text-slate-200 font-mono font-semibold mb-4 flex items-center gap-2">
+              <Zap className="w-5 h-5 text-[#36e2d8]" />
+              Opciones de Compresión
+            </h3>
+            
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Compression Mode */}
+              <div>
+                <label className="block text-sm font-mono text-slate-400 mb-3">Modo de Compresión</label>
+                <div className="space-y-2">
+                  <button
+                    onClick={() => setUseAdvancedCompression(true)}
+                    className={`w-full text-left p-4 rounded-lg border transition-all ${
+                      useAdvancedCompression
+                        ? "bg-[#36e2d8]/10 border-[#36e2d8] shadow-lg shadow-[#36e2d8]/20"
+                        : "bg-slate-700/30 border-slate-600/30 hover:bg-slate-700/50"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${
+                        useAdvancedCompression ? "border-[#36e2d8]" : "border-slate-500"
+                      }`}>
+                        {useAdvancedCompression && <div className="w-2.5 h-2.5 rounded-full bg-[#36e2d8]" />}
+                      </div>
+                      <div className="flex-1">
+                        <div className="font-mono text-sm font-semibold text-slate-200 mb-1">
+                          Avanzada (Recomendada)
+                        </div>
+                        <div className="font-mono text-xs text-slate-400">
+                          Recomprime imágenes • Ahorro: 50-70% • Toma más tiempo
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                  
+                  <button
+                    onClick={() => setUseAdvancedCompression(false)}
+                    className={`w-full text-left p-4 rounded-lg border transition-all ${
+                      !useAdvancedCompression
+                        ? "bg-[#36e2d8]/10 border-[#36e2d8] shadow-lg shadow-[#36e2d8]/20"
+                        : "bg-slate-700/30 border-slate-600/30 hover:bg-slate-700/50"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${
+                        !useAdvancedCompression ? "border-[#36e2d8]" : "border-slate-500"
+                      }`}>
+                        {!useAdvancedCompression && <div className="w-2.5 h-2.5 rounded-full bg-[#36e2d8]" />}
+                      </div>
+                      <div className="flex-1">
+                        <div className="font-mono text-sm font-semibold text-slate-200 mb-1">
+                          Básica
+                        </div>
+                        <div className="font-mono text-xs text-slate-400">
+                          Solo metadata • Ahorro: 1-5% • Muy rápido
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Quality Slider (only for advanced) */}
+              {useAdvancedCompression && (
+                <div>
+                  <label className="block text-sm font-mono text-slate-400 mb-3">
+                    Calidad de Compresión: {compressionQuality}%
+                  </label>
+                  <div className="space-y-4">
+                    <input
+                      type="range"
+                      min="30"
+                      max="90"
+                      value={compressionQuality}
+                      onChange={(e) => setCompressionQuality(parseInt(e.target.value))}
+                      className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#36e2d8]"
+                    />
+                    <div className="grid grid-cols-3 gap-2 text-xs font-mono">
+                      <div className={`p-2 rounded text-center ${compressionQuality <= 50 ? "bg-[#36e2d8]/20 text-[#36e2d8]" : "text-slate-500"}`}>
+                        30-50%: Máxima compresión
+                      </div>
+                      <div className={`p-2 rounded text-center ${compressionQuality > 50 && compressionQuality <= 70 ? "bg-[#36e2d8]/20 text-[#36e2d8]" : "text-slate-500"}`}>
+                        51-70%: Balanceada
+                      </div>
+                      <div className={`p-2 rounded text-center ${compressionQuality > 70 ? "bg-[#36e2d8]/20 text-[#36e2d8]" : "text-slate-500"}`}>
+                        71-90%: Alta calidad
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Info Notice */}
+        {!useAdvancedCompression && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+            className="mb-8"
+          >
+            <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-6 backdrop-blur-sm">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                  <Zap className="w-5 h-5 text-blue-400" />
+                </div>
+                <div>
+                  <h3 className="text-blue-400 font-mono font-semibold mb-2">
+                    Compresión Básica Seleccionada
+                  </h3>
+                  <p className="text-blue-200/80 font-mono text-sm leading-relaxed">
+                    Esta opción solo optimiza la estructura del PDF y elimina metadata. 
+                    Para mayor compresión, selecciona "Avanzada" arriba.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
 
         {/* Upload Zone or Files Grid */}
         <AnimatePresence mode="wait">

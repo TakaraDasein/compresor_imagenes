@@ -149,3 +149,35 @@ textarea,
 [tabindex="0"] {
   cursor: pointer !important;
 }
+
+/* ---- V1TR0 range slider ---- */
+.v-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #36e2d8 var(--pct, 50%), #1e293b var(--pct, 50%));
+  outline: none;
+}
+.v-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #0f172a;
+  border: 2px solid #36e2d8;
+  box-shadow: 0 0 0 4px rgba(54, 226, 216, 0.15);
+  cursor: grab;
+  transition: transform 0.15s;
+}
+.v-range::-webkit-slider-thumb:active { transform: scale(1.25); cursor: grabbing; }
+.v-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #0f172a;
+  border: 2px solid #36e2d8;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

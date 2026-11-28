@@ -12,7 +12,7 @@ export default function ToolsLayout({
   const pathname = usePathname()
   
   // If we're on /tools (main page), just render children
-  if (pathname === '/tools') {
+  if (pathname === '/tools' || pathname === '/tools/pdf') {
     return <>{children}</>
   }
   

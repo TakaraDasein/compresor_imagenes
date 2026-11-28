@@ -1,0 +1,5 @@
+# Raíz propia: evita que pnpm use el workspace de ~/
+packages: []
+allowBuilds:
+  sharp: true
+  '@napi-rs/canvas': false

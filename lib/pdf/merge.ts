@@ -1,4 +1,9 @@
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, degrees } from 'pdf-lib'
+
+export interface PDFFileWithRotation {
+  file: File
+  rotation: number
+}
 
 export interface MergeResult {
   blob: Blob
@@ -9,20 +14,30 @@ export interface MergeResult {
 /**
  * Une múltiples archivos PDF en uno solo
  */
-export async function mergePDFs(files: File[]): Promise<MergeResult> {
+export async function mergePDFs(
+  files: File[] | PDFFileWithRotation[]
+): Promise<MergeResult> {
   try {
     // Crear un nuevo documento PDF
     const mergedPdf = await PDFDocument.create()
     let totalPages = 0
 
     // Procesar cada archivo
-    for (const file of files) {
+    for (const item of files) {
+      const file = 'file' in item ? item.file : item
+      const rotation = 'rotation' in item ? item.rotation : 0
+
       const arrayBuffer = await file.arrayBuffer()
-      const pdf = await PDFDocument.load(arrayBuffer)
+      // Añadir ignoreEncryption para PDFs encriptados
+      const pdf = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true })
       
       // Copiar todas las páginas del PDF actual al PDF combinado
       const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices())
       copiedPages.forEach((page) => {
+        // Aplicar rotación si es necesaria
+        if (rotation !== 0) {
+          page.setRotation(degrees(rotation))
+        }
         mergedPdf.addPage(page)
         totalPages++
       })
@@ -30,7 +45,7 @@ export async function mergePDFs(files: File[]): Promise<MergeResult> {
 
     // Guardar el PDF combinado
     const mergedPdfBytes = await mergedPdf.save()
-    const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' })
+    const blob = new Blob([mergedPdfBytes as BlobPart], { type: 'application/pdf' })
 
     return {
       blob,
@@ -40,6 +55,61 @@ export async function mergePDFs(files: File[]): Promise<MergeResult> {
   } catch (error) {
     console.error('Error merging PDFs:', error)
     throw new Error('No se pudieron unir los archivos PDF')
+  }
+}
+
+/**
+ * Genera una miniatura PNG de la primera página de un PDF
+ */
+export async function generatePDFPreview(file: File): Promise<string> {
+  try {
+    // Importar pdfjs dinámicamente
+    const pdfjsLib = await import('pdfjs-dist')
+    
+    // Configurar el worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf-worker/pdf.worker.min.mjs"
+    
+    const arrayBuffer = await file.arrayBuffer()
+    const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer })
+    const pdf = await loadingTask.promise
+    
+    // Obtener la primera página
+    const page = await pdf.getPage(1)
+    
+    // Configurar el viewport con escala para thumbnail
+    const viewport = page.getViewport({ scale: 0.5 })
+    
+    // Crear canvas
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+    if (!context) {
+      throw new Error('No se pudo crear el contexto del canvas')
+    }
+    
+    canvas.height = viewport.height
+    canvas.width = viewport.width
+    
+    // Renderizar la página en el canvas
+    const renderContext = {
+      canvasContext: context,
+      viewport: viewport,
+    }
+    
+    await page.render({ ...renderContext, canvas }).promise
+    
+    // Convertir canvas a blob y crear URL
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (blob) {
+          resolve(URL.createObjectURL(blob))
+        } else {
+          resolve('')
+        }
+      }, 'image/png')
+    })
+  } catch (error) {
+    console.error('Error generating PDF preview:', error)
+    return ''
   }
 }
 

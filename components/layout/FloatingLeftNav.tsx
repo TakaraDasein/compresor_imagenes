@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Grid3x3, Settings } from 'lucide-react'
+import { Home, Grid3x3, Settings, FileText, Mic } from 'lucide-react'
 import {
   Tooltip,
   TooltipContent,
@@ -16,11 +16,14 @@ export function FloatingLeftNav() {
   const navItems = [
     { href: '/', icon: Home, label: 'Inicio' },
     { href: '/tools', icon: Grid3x3, label: 'Herramientas' },
+    { href: '/tools/pdf', icon: FileText, label: 'PDF' },
+    { href: '/tools/audio/recorder', icon: Mic, label: 'Grabadora de voz' },
     { href: '/settings', icon: Settings, label: 'Configuración' },
   ]
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/'
+    if (href === '/tools') return pathname === '/tools' || (pathname.startsWith('/tools/') && !pathname.startsWith('/tools/pdf') && !pathname.startsWith('/tools/audio'))
     return pathname.startsWith(href)
   }
 

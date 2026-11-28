@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
-import { Zap, Layers, Sparkles } from "lucide-react"
+import { Zap, Layers, Sparkles, Mic } from "lucide-react"
 
 type AnimationMode = 'idle' | 'compress' | 'convert' | 'sparkle'
 
@@ -135,6 +135,13 @@ export default function HeroSection() {
       icon: Sparkles,
       label: "PDF Tools",
       href: "/tools/pdf",
+      color: "#36e2d8",
+      mode: 'sparkle' as AnimationMode,
+    },
+    {
+      icon: Mic,
+      label: "Grabar voz",
+      href: "/tools/audio/recorder",
       color: "#36e2d8",
       mode: 'sparkle' as AnimationMode,
     },

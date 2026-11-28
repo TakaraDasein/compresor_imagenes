@@ -1,10 +1,3 @@
-import * as pdfjsLib from 'pdfjs-dist'
-
-// Configurar el worker de PDF.js
-if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`
-}
-
 export interface PDFToImagesResult {
   images: Blob[]
   format: string
@@ -19,6 +12,14 @@ export async function pdfToImages(
   quality: number = 0.92
 ): Promise<PDFToImagesResult> {
   try {
+    // Importar dinámicamente pdf.js solo en el cliente
+    const pdfjsLib = await import('pdfjs-dist')
+    
+    // Configurar el worker local
+    if (typeof window !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf-worker/pdf.worker.min.mjs'
+    }
+
     const arrayBuffer = await file.arrayBuffer()
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
     const images: Blob[] = []
@@ -37,7 +38,7 @@ export async function pdfToImages(
       canvas.height = viewport.height
 
       // Renderizar la página en el canvas
-      await page.render({
+      await page.render({ canvas: null,
         canvasContext: context,
         viewport: viewport,
       }).promise

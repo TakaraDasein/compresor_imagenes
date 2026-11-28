@@ -13,15 +13,22 @@ Una aplicación web moderna y elegante construida con Next.js para comprimir y o
 - 💫 **Efectos visuales**: Animaciones y partículas interactivas
 - 📊 **Comparación visual**: Slider para comparar imágenes antes y después
 
-## 🛠️ Tecnologías Utilizadas
+## 🛠️ Tecnologías
 
-- **Framework**: Next.js 14 con App Router
-- **Lenguaje**: TypeScript
-- **Estilos**: Tailwind CSS
-- **Componentes**: shadcn/ui
-- **Iconos**: Lucide React
-- **Gestión de estado**: React Hooks
-- **Optimización**: API Routes de Next.js
+- **Next.js 16.4** (App Router, Turbopack) + **React 19.3** + TypeScript 5.9
+- **pnpm 11** con versiones exactas (`save-exact`), raíz propia en `pnpm-workspace.yaml`
+- Tailwind CSS 3.4 · shadcn/ui · Framer Motion 12 · Lucide
+- **PDF:** pdf-lib (editar/crear) + pdf.js 5 (renderizar, worker servido localmente)
+- **Audio:** Web Audio API + MediaRecorder + lamejs (MP3)
+- **Imagen:** Canvas + Web Worker; `sharp` solo en la ruta opcional `/api/optimize`
+
+## 🧰 Herramientas
+
+| Imagen | PDF | Audio |
+|---|---|---|
+| Comprimir · Convertir · **Editor** (recorte, resize, filtros, sin EXIF) | Comprimir · Unir · **Dividir** · **Organizar** · **Firmar** · **Marca de agua + numeración** · Imágenes↔PDF | **Grabadora de voz** (efectos, recorte, MP3/WAV) |
+
+Atajo global: **Ctrl/⌘ + K** abre la paleta de comandos.
 
 ## 🏗️ Estructura del Proyecto
 
