@@ -45,7 +45,7 @@ export function ToolShell({
         </Link>
       </motion.div>
 
-      <header className="mb-10 flex flex-col items-center gap-6 text-center md:flex-row-reverse md:items-center md:justify-between md:gap-10 md:text-left">
+      <header className="mb-10 flex flex-col items-center gap-6 text-center md:flex-row md:items-center md:justify-start md:gap-10 md:text-left">
         {tool ? (
           <motion.div
             initial={{ y: -16, opacity: 0, rotateY: -40 }}
