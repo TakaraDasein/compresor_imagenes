@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 relative overflow-hidden">
+    <main className="relative min-h-screen overflow-hidden">
       {/* Hero Section - Full viewport with interactive logo */}
       <HeroSection />
     </main>

@@ -31,9 +31,10 @@ export function ToolShell({
       <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-8">
         <Link
           href={back.href}
-          className="group inline-flex items-center gap-2 font-mono text-xs text-slate-500 transition-colors hover:text-[#36e2d8]"
+          className="group inline-flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-bone"
         >
-          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+          <span className="g-key">Esc</span>
+          <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
           {back.label}
         </Link>
       </motion.div>
@@ -46,9 +47,9 @@ export function ToolShell({
             transition={{ type: "spring", stiffness: 200, damping: 14 }}
             className="relative mb-5"
           >
-            <div className="absolute inset-0 animate-pulse rounded-2xl bg-[#36e2d8]/20 blur-xl" />
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-[#36e2d8]/40 bg-slate-900/80 text-[#36e2d8]">
-              {icon}
+            <div className="g-ink absolute -inset-6 opacity-80" />
+            <div className="relative flex h-16 w-16 rotate-45 items-center justify-center border border-slate-400/70 bg-slate-950 shadow-[0_0_0_4px_#0a0a0a,0_0_0_5px_#5c5c5c,0_0_30px_rgba(54,226,216,0.35)]">
+              <div className="-rotate-45 text-bone [&_svg]:drop-shadow-[0_0_6px_rgba(54,226,216,0.8)]">{icon}</div>
             </div>
           </motion.div>
         )}
@@ -56,25 +57,28 @@ export function ToolShell({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="font-mono text-4xl font-thin text-white md:text-5xl"
+          className="font-display text-3xl font-semibold uppercase tracking-[0.12em] text-bone md:text-5xl"
         >
-          {title} {accent && <span className="text-[#36e2d8]">{accent}</span>}
+          {title} {accent && <span className="text-blood">{accent}</span>}
         </motion.h1>
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.15 }}
-          className="mt-3 max-w-2xl font-mono text-sm text-slate-400"
+          className="mt-3 max-w-2xl text-base italic text-slate-400"
         >
           {subtitle}
         </motion.p>
+        <div className="g-rule mt-5 w-full max-w-md" aria-hidden>
+          <span className="text-xs">◆</span>
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] text-emerald-300"
+          className="mt-4 inline-flex items-center gap-2 border border-slate-600 bg-slate-950/70 px-3 py-1 text-xs uppercase tracking-[0.15em] text-slate-300"
         >
-          <ShieldCheck className="h-3.5 w-3.5" />
+          <ShieldCheck className="h-3.5 w-3.5 text-blood" />
           Procesado 100% en tu dispositivo · sin subir archivos
         </motion.div>
       </header>
@@ -142,11 +146,12 @@ export function Dropzone({
       animate={{ scale: over ? 1.015 : 1 }}
       whileHover={{ y: -2 }}
       className={cn(
-        "group relative cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36e2d8]",
+        "g-frame group relative cursor-pointer overflow-hidden text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#36e2d8]",
         compact ? "p-6" : "p-10 md:p-14",
-        over ? "border-[#36e2d8] bg-[#36e2d8]/10" : "border-slate-700 bg-slate-900/40 hover:border-[#36e2d8]/50",
+        over ? "border-[#36e2d8]" : "hover:border-slate-400",
       )}
     >
+      <span aria-hidden className="g-corners pointer-events-none absolute inset-2 opacity-60 transition-opacity group-hover:opacity-100" />
       <GridGlow active={over} />
       <input
         ref={input}
@@ -162,8 +167,8 @@ export function Dropzone({
       <div className="relative flex flex-col items-center">
         {!compact && <DropIllustration kind={kind} active={over} />}
         {compact && <Upload className="mb-2 h-6 w-6 text-[#36e2d8]" />}
-        <p className="mt-4 font-mono text-base text-white md:text-lg">{over ? "¡Suéltalos!" : label}</p>
-        <p className="mt-1 font-mono text-xs text-slate-500">{hint ?? "o haz clic para seleccionar"}</p>
+        <p className="mt-4 font-display text-base uppercase tracking-[0.12em] text-bone md:text-lg">{over ? "¡Suéltalos!" : label}</p>
+        <p className="mt-1 text-sm italic text-slate-500">{hint ?? "o haz clic para seleccionar"}</p>
       </div>
     </motion.div>
   )
@@ -178,7 +183,7 @@ function GridGlow({ active }: { active: boolean }) {
       )}
       style={{
         backgroundImage:
-          "linear-gradient(rgba(54,226,216,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(54,226,216,.07) 1px, transparent 1px)",
+          "radial-gradient(circle, rgba(54,226,216,.22) 1px, transparent 1.5px)",
         backgroundSize: "28px 28px",
         maskImage: "radial-gradient(circle at center, black 30%, transparent 75%)",
       }}
@@ -197,7 +202,7 @@ export function DropIllustration({ kind, active }: { kind: "pdf" | "image" | "au
         </linearGradient>
       </defs>
       {/* bandeja */}
-      <path d="M20 92 L40 104 H120 L140 92" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+      <path d="M20 92 L40 104 H120 L140 92" fill="none" stroke="#404040" strokeWidth="2" strokeLinecap="round" />
       <ellipse cx="80" cy="100" rx="44" ry="5" fill={ACCENT} opacity={active ? 0.35 : 0.12}>
         <animate attributeName="rx" values="40;46;40" dur="2.4s" repeatCount="indefinite" />
       </ellipse>
@@ -207,11 +212,11 @@ export function DropIllustration({ kind, active }: { kind: "pdf" | "image" | "au
       >
         {kind === "pdf" && (
           <>
-            <rect x="58" y="22" width="44" height="58" rx="5" fill="#0f172a" stroke="url(#dz-g)" strokeWidth="2" />
+            <rect x="58" y="22" width="44" height="58" rx="5" fill="#0a0a0a" stroke="url(#dz-g)" strokeWidth="2" />
             <path d="M88 22 v12 h14" fill="none" stroke={ACCENT} strokeWidth="2" opacity=".6" />
             {[44, 52, 60, 68].map((y, i) => (
-              <rect key={y} x="66" y={y} width={i % 2 ? 20 : 28} height="3" rx="1.5" fill="#475569">
-                <animate attributeName="fill" values="#475569;#36e2d8;#475569" dur="2s" begin={`${i * 0.25}s`} repeatCount="indefinite" />
+              <rect key={y} x="66" y={y} width={i % 2 ? 20 : 28} height="3" rx="1.5" fill="#404040">
+                <animate attributeName="fill" values="#404040;#36e2d8;#475569" dur="2s" begin={`${i * 0.25}s`} repeatCount="indefinite" />
               </rect>
             ))}
             <text x="66" y="38" fontSize="8" fontFamily="monospace" fill={ACCENT}>PDF</text>
@@ -219,14 +224,14 @@ export function DropIllustration({ kind, active }: { kind: "pdf" | "image" | "au
         )}
         {kind === "image" && (
           <>
-            <rect x="50" y="24" width="60" height="50" rx="6" fill="#0f172a" stroke="url(#dz-g)" strokeWidth="2" />
+            <rect x="50" y="24" width="60" height="50" rx="6" fill="#0a0a0a" stroke="url(#dz-g)" strokeWidth="2" />
             <circle cx="66" cy="40" r="5" fill={ACCENT} opacity=".8" />
             <path d="M54 70 L72 52 L84 62 L94 50 L106 70 Z" fill={ACCENT} opacity=".35" />
           </>
         )}
         {kind === "audio" && (
           <>
-            <rect x="46" y="28" width="68" height="44" rx="8" fill="#0f172a" stroke="url(#dz-g)" strokeWidth="2" />
+            <rect x="46" y="28" width="68" height="44" rx="8" fill="#0a0a0a" stroke="url(#dz-g)" strokeWidth="2" />
             {Array.from({ length: 11 }).map((_, i) => (
               <rect key={i} x={54 + i * 5.2} y="44" width="2.6" height="12" rx="1.3" fill={ACCENT}>
                 <animate
@@ -288,15 +293,15 @@ export function PrimaryButton({
       onClick={onClick}
       disabled={disabled || loading}
       className={cn(
-        "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-3 font-mono text-sm transition-all disabled:cursor-not-allowed disabled:opacity-40",
-        variant === "solid" && "bg-[#36e2d8] text-slate-950 shadow-lg shadow-[#36e2d8]/20 hover:shadow-[#36e2d8]/40",
-        variant === "ghost" && "border border-slate-700 bg-slate-800/60 text-slate-200 hover:border-[#36e2d8]/50 hover:text-[#36e2d8]",
+        "group relative inline-flex items-center justify-center gap-2 overflow-hidden px-5 py-3 font-display text-xs font-semibold uppercase tracking-[0.14em] transition-all disabled:cursor-not-allowed disabled:opacity-40",
+        variant === "solid" && "border border-[#5eeae1] bg-gradient-to-b from-[#1fa89f] to-[#0f5450] text-bone shadow-[inset_0_0_0_2px_#08201f,0_0_24px_-6px_rgba(54,226,216,0.6)] hover:from-[#36e2d8] hover:to-[#167a74]",
+        variant === "ghost" && "border border-slate-500 bg-slate-950/70 text-slate-200 shadow-[inset_0_0_0_2px_#0a0a0a] hover:border-slate-300 hover:text-bone",
         variant === "danger" && "border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
         className,
       )}
     >
       {variant === "solid" && (
-        <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+        <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
       )}
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : icon}
       <span className="relative">{children}</span>
@@ -309,8 +314,13 @@ export function PrimaryButton({
 /* ------------------------------------------------------------------ */
 export function Panel({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-2xl border border-slate-700/60 bg-slate-900/50 p-5 backdrop-blur", className)}>
-      {title && <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-slate-500">{title}</h3>}
+    <div className={cn("g-frame p-5", className)}>
+      {title && (
+        <h3 className="mb-4 flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-slate-300">
+          <span className="h-1.5 w-1.5 rotate-45 bg-blood" aria-hidden />
+          {title}
+        </h3>
+      )}
       {children}
     </div>
   )
@@ -364,7 +374,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="relative flex rounded-xl border border-slate-700 bg-slate-950/60 p-1">
+    <div className="relative flex border border-slate-600 bg-slate-950/80 p-1 shadow-[inset_0_0_0_1px_#0a0a0a]">
       {options.map((o) => (
         <button
           key={o.value}
@@ -372,11 +382,11 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             "relative flex-1 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors",
-            value === o.value ? "text-slate-950" : "text-slate-400 hover:text-white",
+            value === o.value ? "text-bone" : "text-slate-400 hover:text-bone",
           )}
         >
           {value === o.value && (
-            <motion.span layoutId={`seg-${options.map((x) => x.value).join()}`} className="absolute inset-0 rounded-lg bg-[#36e2d8]" />
+            <motion.span layoutId={`seg-${options.map((x) => x.value).join()}`} className="absolute inset-0 border border-[#5eeae1] bg-gradient-to-b from-[#1fa89f] to-[#0f5450]" />
           )}
           <span className="relative">{o.label}</span>
         </button>
@@ -396,7 +406,7 @@ export function ResultCard({ show, title, detail, children }: { show: boolean; t
           initial={{ opacity: 0, y: 20, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 10 }}
-          className="relative mt-6 overflow-hidden rounded-2xl border border-[#36e2d8]/40 bg-gradient-to-br from-[#36e2d8]/15 to-slate-900/60 p-6"
+          className="g-frame relative mt-6 overflow-hidden border-[#36e2d8]/60 p-6"
         >
           {Array.from({ length: 14 }).map((_, i) => (
             <motion.span
@@ -410,7 +420,7 @@ export function ResultCard({ show, title, detail, children }: { show: boolean; t
           ))}
           <div className="relative flex flex-col items-center gap-4 text-center md:flex-row md:justify-between md:text-left">
             <div>
-              <p className="font-mono text-lg text-white">{title}</p>
+              <p className="font-display text-lg uppercase tracking-[0.1em] text-bone">{title}</p>
               {detail && <p className="mt-1 font-mono text-xs text-slate-400">{detail}</p>}
             </div>
             <div className="flex flex-wrap justify-center gap-2">{children}</div>

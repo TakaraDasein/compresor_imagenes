@@ -2,7 +2,7 @@ import { Settings as SettingsIcon } from 'lucide-react'
 
 export default function SettingsPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800">
+    <div className="min-h-screen ">
       <div className="container mx-auto px-4 pt-32 pb-16">
         <div className="max-w-4xl mx-auto">
           {/* Header */}

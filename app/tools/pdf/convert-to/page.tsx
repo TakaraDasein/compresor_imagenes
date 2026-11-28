@@ -73,7 +73,7 @@ export default function ConvertToPDFPage() {
   }, [result])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-4 md:p-6 lg:p-12">
+    <div className="min-h-screen  p-4 md:p-6 lg:p-12">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <motion.div

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const colors = {
   primary: "#36e2d8", // Color cian principal del logo
   primaryDark: "#209d96", // Versión más oscura del cian
-  primaryLight: "#7eeae3", // Versión más clara del cian
+  primaryLight: "#9ef3ed", // Versión más clara del cian
   secondary: "#2d3748", // Color oscuro para contraste
   secondaryLight: "#4a5568", // Versión más clara del color oscuro
   accent: "#805ad5", // Color púrpura para acentos

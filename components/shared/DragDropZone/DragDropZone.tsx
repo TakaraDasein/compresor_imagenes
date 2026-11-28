@@ -117,8 +117,8 @@ export default function DragDropZone({
       {/* Icono */}
       <motion.div
         className="bg-[#36e2d8]/20 rounded-full flex items-center justify-center w-60 mb-0 h-40"
-        style={{ boxShadow: 'rgba(54, 226, 216, 0.1) 0px 0px 0px 0px' }}
-        whileHover={{ boxShadow: 'rgba(54, 226, 216, 0.2) 0px 0px 20px 0px' }}
+        style={{ boxShadow: 'rgba(54,226,216, 0.1) 0px 0px 0px 0px' }}
+        whileHover={{ boxShadow: 'rgba(54,226,216, 0.2) 0px 0px 20px 0px' }}
         tabIndex={0}
       >
         <motion.div

@@ -18,7 +18,22 @@ const config = {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["var(--font-body)", "Georgia", "serif"],
+        mono: ["var(--font-body)", "Georgia", "serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+      },
       colors: {
+        /* Base monocroma: grises neutros */
+        slate: {
+          50: "#f5f5f5", 100: "#ececec", 200: "#d4d4d4", 300: "#a3a3a3", 400: "#8f8f8f",
+          500: "#5c5c5c", 600: "#404040", 700: "#2e2e2e", 800: "#1f1f1f", 900: "#141414", 950: "#0a0a0a",
+        },
+        /* Acento V1TR0 */
+        cyan: { 300: "#9ef3ed", 400: "#5eeae1", 500: "#36e2d8", 600: "#1fa89f", 700: "#167a74" },
+        teal: { 300: "#9ef3ed", 400: "#5eeae1", 500: "#36e2d8", 600: "#1fa89f" },
+        blood: { DEFAULT: "#36e2d8", dark: "#167a74", deep: "#08201f" /* acento V1TR0 (nombre heredado) */ },
+        bone: "#ececec",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -57,6 +72,9 @@ const config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xl: "4px",
+        "2xl": "4px",
+        "3xl": "6px",
       },
       keyframes: {
         "accordion-down": {

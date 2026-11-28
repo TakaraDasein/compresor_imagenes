@@ -35,7 +35,7 @@ type OutputFormat = "auto" | "png" | "jpeg" | "webp" | "avif"
 const colors = {
   primary: "#36e2d8",
   primaryDark: "#209d96",
-  primaryLight: "#7eeae3",
+  primaryLight: "#9ef3ed",
   secondary: "#2d3748",
   secondaryLight: "#4a5568",
   accent: "#805ad5",

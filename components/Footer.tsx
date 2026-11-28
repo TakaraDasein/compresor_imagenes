@@ -1,21 +1,18 @@
 "use client"
 
-import { motion } from "framer-motion"
-
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
-
   return (
-    <motion.footer
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.5, duration: 0.5 }}
-      className="w-full py-4 mt-8 text-center text-white/60"
-    >
-      <div className="container mx-auto">
-        <p className="text-sm">&copy; {currentYear} V1tr0. Todos los derechos reservados.</p>
-        
+    <footer className="w-full py-6 text-center">
+      <div className="g-rule mx-auto mb-3 max-w-sm" aria-hidden>
+        <span className="text-[10px]">◆</span>
       </div>
-    </motion.footer>
+      <p className="font-display text-[11px] uppercase tracking-[0.3em] text-slate-500">
+        V1TR0 · {new Date().getFullYear()} · Procesado en tu navegador
+      </p>
+      <p className="mt-2 flex items-center justify-center gap-3 text-xs text-slate-500">
+        <span className="inline-flex items-center gap-1.5"><span className="g-key">Ctrl K</span> Buscar</span>
+        <span className="inline-flex items-center gap-1.5"><span className="g-key">Esc</span> Volver</span>
+      </p>
+    </footer>
   )
 }

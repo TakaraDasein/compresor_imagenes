@@ -18,7 +18,7 @@ export default function ToolsLayout({
   
   // For individual tool pages, wrap with layout
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-4 md:p-8 relative overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden p-4 pl-20 md:p-8 md:pl-28">
       <div className="max-w-7xl w-full mx-auto relative z-10 flex flex-col min-h-screen">
         {/* Contenido principal */}
         <div className="flex-grow">

@@ -162,7 +162,7 @@ export default function MergePDFPage() {
   const totalSize = pdfFiles.reduce((sum, p) => sum + p.file.size, 0)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-4 md:p-6 lg:p-12">
+    <div className="min-h-screen  p-4 md:p-6 lg:p-12">
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}

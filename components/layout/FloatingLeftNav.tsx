@@ -29,38 +29,37 @@ export function FloatingLeftNav() {
 
   return (
     <TooltipProvider delayDuration={0}>
-      <nav className="fixed left-3 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-50">
-        <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700/50 rounded-full p-2 sm:p-2.5 md:p-3 shadow-2xl">
-          <ul className="flex flex-col gap-2.5 sm:gap-3 md:gap-4">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const active = isActive(item.href)
-              
-              return (
-                <li key={item.href}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Link href={item.href}>
-                        <div
-                          className={`w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
-                            active
-                              ? 'bg-[#36e2d8] text-slate-900 shadow-lg shadow-[#36e2d8]/50'
-                              : 'bg-slate-800/50 text-slate-400 hover:bg-slate-700/50 hover:text-[#36e2d8]'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
-                        </div>
-                      </Link>
-                    </TooltipTrigger>
-                    <TooltipContent side="right" className="bg-slate-800 border-slate-700 text-slate-100 font-mono text-xs sm:text-sm">
-                      <p>{item.label}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+      <nav aria-label="Principal" className="fixed left-3 top-1/2 z-50 -translate-y-1/2 sm:left-5 md:left-7">
+        {/* hilo vertical que une los nodos */}
+        <span aria-hidden className="absolute left-1/2 top-4 bottom-4 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-slate-500 to-transparent" />
+        <ul className="relative flex flex-col gap-3">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const active = isActive(item.href)
+            return (
+              <li key={item.href}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link href={item.href} aria-label={item.label} aria-current={active ? 'page' : undefined} className="group block outline-none">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center border transition-all duration-300 md:h-11 md:w-11 ${
+                          active
+                            ? 'border-[#5eeae1] bg-gradient-to-br from-[#1fa89f] to-[#08201f] text-bone shadow-[0_0_0_3px_#0a0a0a,0_0_0_4px_#36e2d8,0_0_22px_rgba(54,226,216,0.6)]'
+                            : 'border-slate-500 bg-slate-950 text-slate-400 shadow-[0_0_0_3px_#0a0a0a,0_0_0_4px_#404040] group-hover:border-slate-300 group-hover:text-bone group-focus-visible:border-blood'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 md:h-[18px] md:w-[18px]" />
+                      </div>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="rounded-none border-slate-500 bg-slate-950 font-display text-xs uppercase tracking-[0.15em] text-bone">
+                    <p>{item.label}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </li>
+            )
+          })}
+        </ul>
       </nav>
     </TooltipProvider>
   )
