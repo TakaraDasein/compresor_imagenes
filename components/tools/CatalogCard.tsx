@@ -14,7 +14,6 @@ export const CHAPTER: Record<Category, { code: string }> = {
 
 /** Herramienta como carta de tarot: se levanta y muestra escuadras al seleccionarla. */
 export function CatalogCard({ tool, index }: { tool: CatalogTool; index: number }) {
-  const Icon = tool.icon
   const perks = tool.keywords.slice(0, 2)
 
   return (
@@ -53,14 +52,6 @@ export function CatalogCard({ tool, index }: { tool: CatalogTool; index: number 
               <div aria-hidden className="g-ink absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 opacity-50 transition-opacity duration-500 group-hover:opacity-100" />
               {/* ilustración de la herramienta */}
               <ToolArt id={tool.id} className="absolute inset-x-[8%] bottom-[6%] top-[9%] m-auto h-[85%] w-[84%] drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)] transition-transform duration-500 group-hover:scale-[1.04]" />
-              {/* sello con el icono */}
-              <div className="absolute bottom-2 left-2 flex h-7 w-7 items-center justify-center border border-slate-500 bg-slate-950 text-slate-300 transition-colors group-hover:border-[#5eeae1] group-hover:text-[#9ef3ed]">
-                <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
-              </div>
-              {/* numeral de la carta */}
-              <span className="absolute left-0 right-0 top-2 text-center font-display text-[10px] tracking-[0.3em] text-slate-500">
-                {CHAPTER[tool.category].code} · {String(index + 1).padStart(2, "0")}
-              </span>
               {tool.isNew && (
                 <span className="absolute bottom-2 right-2 rotate-[-8deg] border border-[#5eeae1] bg-[#0f5450] px-1.5 py-px font-display text-[9px] font-bold uppercase tracking-[0.2em] text-bone">
                   Nuevo

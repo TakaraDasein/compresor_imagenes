@@ -170,7 +170,6 @@ export default function HeroSection() {
 
         <div ref={ring} className="absolute left-1/2 top-[40%]" style={{ transformStyle: "preserve-3d" }}>
           {CATALOG.map((t, i) => {
-            const Icon = t.icon
             const isActive = i === active
             return (
               <Link
@@ -205,9 +204,6 @@ export default function HeroSection() {
                   ))}
                   <span aria-hidden className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "repeating-linear-gradient(45deg, #5c5c5c 0 1px, transparent 1px 6px)" }} />
                   <ToolArt id={t.id} className="pointer-events-none relative h-[90%] w-[90%]" />
-                  <span className="absolute bottom-1.5 left-1.5 flex h-[16%] w-[16%] items-center justify-center border border-slate-500 bg-slate-950 text-slate-300">
-                    <Icon className="h-[58%] w-[58%]" strokeWidth={1.6} />
-                  </span>
                   {t.isNew && <span aria-hidden className="absolute -right-2 top-3 rotate-12 border border-[#5eeae1] bg-[#0f5450] px-1.5 font-display text-[9px] uppercase tracking-wider text-bone">nuevo</span>}
                 </span>
               </Link>

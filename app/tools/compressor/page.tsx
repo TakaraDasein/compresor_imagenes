@@ -5,29 +5,22 @@ import { ImageDown, Download, Play, Package, Trash2 } from "lucide-react"
 import JSZip from "jszip"
 import { ToolShell, Dropzone, Panel, PrimaryButton, ErrorNote } from "@/components/tools/shared/ToolShell"
 import { CompareView, FileStrip, Stat, OptionGrid } from "@/components/tools/shared/ImageWorkbench"
-import { optimizeImage } from "@/lib/image-optimizer"
+import { compressImage, type CompressLevel, type CompressFormat } from "@/lib/image-optimizer"
 import { downloadBlob, formatBytes, baseName } from "@/lib/download"
-import type { CompressionOptions } from "@/lib/types"
 
-type Format = "auto" | "png" | "jpeg" | "webp" | "avif"
-type Mode = "balanced" | "enhanced" | "maximum"
+type Format = CompressFormat
+type Mode = CompressLevel
 
 interface Item {
   id: string
   file: File
   preview: string
-  result?: { url: string; blob: Blob; size: number }
+  result?: { url: string; blob: Blob; size: number; width: number; height: number; kept: boolean; avifFallback?: boolean }
   busy?: boolean
   error?: string
 }
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/avif"
-
-const MODES: Record<Mode, Omit<CompressionOptions, "outputFormat" | "autoAdjust">> = {
-  balanced: { png: { quality: 90, dithering: false }, jpeg: { quality: 85, progressive: true }, webp: { quality: 85, lossless: false }, avif: { quality: 80, lossless: false }, resizeMode: "conservative" },
-  enhanced: { png: { quality: 80, dithering: false }, jpeg: { quality: 75, progressive: true }, webp: { quality: 75, lossless: false }, avif: { quality: 70, lossless: false }, resizeMode: "moderate" },
-  maximum: { png: { quality: 70, dithering: true }, jpeg: { quality: 65, progressive: true }, webp: { quality: 65, lossless: false }, avif: { quality: 60, lossless: false }, resizeMode: "moderate" },
-}
 
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" }
 
@@ -77,12 +70,12 @@ export default function CompressorPage() {
   const compress = async (it: Item) => {
     patch(it.id, { busy: true, error: undefined })
     try {
-      const options: CompressionOptions = { ...MODES[mode], outputFormat: format, autoAdjust: true }
-      const r = await optimizeImage(it.file, options)
-      if (!r) throw new Error("No se pudo comprimir")
-      // si no mejora, se conserva el original
-      const blob = r.optimizedSize < r.originalSize ? r.optimizedBlob : it.file
-      patch(it.id, { busy: false, result: { url: URL.createObjectURL(blob), blob, size: blob.size } })
+      const r = await compressImage(it.file, mode, format)
+      // si no mejora y el formato es el mismo, se conserva el original
+      const sameFormat = r.mime === it.file.type
+      const kept = sameFormat && r.blob.size >= it.file.size
+      const blob = kept ? it.file : r.blob
+      patch(it.id, { busy: false, result: { url: URL.createObjectURL(blob), blob, size: blob.size, width: r.width, height: r.height, kept, avifFallback: r.avifFallback } })
     } catch (e) {
       patch(it.id, { busy: false, error: e instanceof Error ? e.message : "Error desconocido" })
       setError(`No se pudo comprimir “${it.file.name}”.`)
@@ -154,8 +147,16 @@ export default function CompressorPage() {
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   <Stat label="Original" value={formatBytes(current.file.size)} />
                   <Stat label="Comprimida" value={current.result ? formatBytes(current.result.size) : "—"} accent />
-                  <Stat label="Ahorro" value={current.result ? `${Math.max(0, Math.round((1 - current.result.size / current.file.size) * 100))}%` : "—"} accent />
+                  <Stat label="Ahorro" value={current.result ? `${Math.round((1 - current.result.size / current.file.size) * 100)}%` : "—"} accent />
                 </div>
+                {current.result && (
+                  <p className="mt-3 text-center text-xs text-slate-500">
+                    {current.result.width}×{current.result.height}px · {current.result.blob.type.replace("image/", "").toUpperCase()}
+                    {current.result.kept && <span className="text-amber-300"> · ya estaba optimizada: se conserva el original</span>}
+                    {current.result.avifFallback && <span className="text-amber-300"> · tu navegador no genera AVIF, se usó WebP</span>}
+                    {!current.result.kept && current.result.size > current.file.size && <span className="text-amber-300"> · en este formato pesa más que el original</span>}
+                  </p>
+                )}
                 {!current.result && !current.busy && <p className="mt-3 text-center text-sm italic text-slate-500">Comprime la imagen para comparar el antes y el después.</p>}
               </>
             )}
@@ -169,9 +170,9 @@ export default function CompressorPage() {
                 onChange={(v) => changeSettings(() => setMode(v))}
                 cols={1}
                 options={[
-                  { value: "balanced", label: "Equilibrado", hint: "Máxima calidad visual" },
-                  { value: "enhanced", label: "Mejorado", hint: "Buen equilibrio calidad / peso" },
-                  { value: "maximum", label: "Máximo", hint: "El menor peso posible" },
+                  { value: "balanced", label: "Equilibrado", hint: "Calidad 82% · PNG 256 colores · tamaño original" },
+                  { value: "enhanced", label: "Mejorado", hint: "Calidad 68% · PNG 128 colores · máx. 2560px" },
+                  { value: "maximum", label: "Máximo", hint: "Calidad 50% · PNG 64 colores · máx. 1920px" },
                 ]}
               />
             </Panel>

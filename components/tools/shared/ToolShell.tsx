@@ -4,7 +4,10 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { ArrowLeft, ShieldCheck, Upload, Loader2 } from "lucide-react"
 import { useCallback, useRef, useState, type ReactNode } from "react"
+import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { CATALOG } from "@/lib/constants/catalog"
+import { ToolArt } from "@/components/tools/ToolArt"
 
 export const ACCENT = "#36e2d8"
 
@@ -26,6 +29,9 @@ export function ToolShell({
   icon?: ReactNode
   children: ReactNode
 }) {
+  // la ilustración de la tarjeta de esta herramienta, si existe
+  const pathname = usePathname()
+  const tool = CATALOG.find((t) => t.href === pathname)
   return (
     <div className="relative py-6 md:py-10">
       <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-8">
@@ -40,7 +46,24 @@ export function ToolShell({
       </motion.div>
 
       <header className="mb-10 flex flex-col items-center text-center">
-        {icon && (
+        {tool ? (
+          <motion.div
+            initial={{ y: -16, opacity: 0, rotateY: -40 }}
+            animate={{ y: 0, opacity: 1, rotateY: 0 }}
+            transition={{ type: "spring", stiffness: 160, damping: 16 }}
+            className="group relative mb-6"
+            style={{ perspective: 800 }}
+          >
+            <div className="g-ink absolute -inset-8 opacity-60" aria-hidden />
+            <div className="relative h-36 w-[108px] border-2 border-[#36e2d8] bg-[#0c0c0c] p-1 shadow-[inset_0_0_0_3px_#0a0a0a,inset_0_0_0_4px_#404040,0_0_30px_rgba(54,226,216,0.25)] md:h-44 md:w-[132px]">
+              {["-left-1.5 -top-1.5", "-right-1.5 -top-1.5", "-left-1.5 -bottom-1.5", "-right-1.5 -bottom-1.5"].map((p) => (
+                <span key={p} aria-hidden className={`absolute h-2.5 w-2.5 rounded-full border-2 border-[#36e2d8] bg-slate-950 ${p}`} />
+              ))}
+              <span aria-hidden className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "repeating-linear-gradient(45deg, #5c5c5c 0 1px, transparent 1px 6px)" }} />
+              <ToolArt id={tool.id} className="relative h-full w-full" />
+            </div>
+          </motion.div>
+        ) : icon && (
           <motion.div
             initial={{ scale: 0.6, opacity: 0, rotate: -12 }}
             animate={{ scale: 1, opacity: 1, rotate: 0 }}
