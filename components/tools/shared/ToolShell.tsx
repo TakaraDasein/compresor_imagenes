@@ -45,13 +45,13 @@ export function ToolShell({
         </Link>
       </motion.div>
 
-      <header className="mb-10 flex flex-col items-center text-center">
+      <header className="mb-10 flex flex-col items-center gap-6 text-center md:flex-row-reverse md:items-center md:justify-between md:gap-10 md:text-left">
         {tool ? (
           <motion.div
             initial={{ y: -16, opacity: 0, rotateY: -40 }}
             animate={{ y: 0, opacity: 1, rotateY: 0 }}
             transition={{ type: "spring", stiffness: 160, damping: 16 }}
-            className="group relative mb-6"
+            className="group relative shrink-0"
             style={{ perspective: 800 }}
           >
             <div className="g-ink absolute -inset-8 opacity-60" aria-hidden />
@@ -68,7 +68,7 @@ export function ToolShell({
             initial={{ scale: 0.6, opacity: 0, rotate: -12 }}
             animate={{ scale: 1, opacity: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 14 }}
-            className="relative mb-5"
+            className="relative shrink-0"
           >
             <div className="g-ink absolute -inset-6 opacity-80" />
             <div className="relative flex h-16 w-16 rotate-45 items-center justify-center border border-slate-400/70 bg-slate-950 shadow-[0_0_0_4px_#0a0a0a,0_0_0_5px_#5c5c5c,0_0_30px_rgba(54,226,216,0.35)]">
@@ -76,6 +76,7 @@ export function ToolShell({
             </div>
           </motion.div>
         )}
+        <div className="flex min-w-0 flex-col items-center md:items-start">
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -92,7 +93,7 @@ export function ToolShell({
         >
           {subtitle}
         </motion.p>
-        <div className="g-rule mt-5 w-full max-w-md" aria-hidden>
+        <div className="g-rule mt-5 w-full max-w-md md:[&::before]:hidden" aria-hidden>
           <span className="text-xs">◆</span>
         </div>
         <motion.div
@@ -104,6 +105,7 @@ export function ToolShell({
           <ShieldCheck className="h-3.5 w-3.5 text-blood" />
           Procesado 100% en tu dispositivo · sin subir archivos
         </motion.div>
+        </div>
       </header>
 
       {children}
